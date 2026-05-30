@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Truck Database</title>
+
+<!----------------START OF CSS--------------------------------------------->
+<style>
+body {
+    font-family: Arial;
+    background-color: #f4f6f8;
+    margin: 0;
+    padding: 20px;
+}
+
+.header {
+    background-color: #0b3d2e;
+    color: white;
+    text-align: center;
+    font-size: 30px;
+    font-weight: bold;
+    padding: 18px 10px;
+    box-shadow: 0px 4px 10px rgba(0,0,0,0.3);
+}
+
+.toolbar {
+    display: flex;
+    justify-content: flex-between;
+       align-items: center;
+       gap: 15px;
+    padding: 10px 0;
+       flex-wrap: wrap;
+}
+
+#truckSelect {
+       margin-left: auto;
+    width: 220px;
+    padding: 10px;
+    font-size: 16px;
+}
+
+#searchInput {
+       width: 300px;
+       padding: 10px;
+       font-size: 16px;
+       border: 1px solid #ccc;
+       border-radius: 6px;
+}
+
+select {
+    width: 220px;
+    padding: 10px;
+    font-size: 16px;
+}
+
+.divider {
+    width: 100%;
+    height: 1px;
+    background: #ccc;
+    margin: 10px 0;
+}
+
+.content {
+    display: flex;
+    gap: 20px;
+    align-items: stretch;
+}
+
+/* IMAGE */
+.image-box {
+    background: white;
+    width: 400px;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+.box-title {
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.image-box img {
+    max-width: 100%;
+    max-height: 100%;
+    margin: auto;
+    object-fit: contain;
+}
+
+/* RIGHT SIDE */
+.details-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* BOX */
+.details-box {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.box-title-left {
+    font-weight: bold;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 5px;
+}
+
+.row {
+    display: flex;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.field {
+    flex: 1;
+}
+
+.label {
+    font-size: 13px;
+    color: #666;
+}
+
+.value {
+    font-size: 16px;
+    font-weight: bold;
+    background: #f4f6f8;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+}
+
+/* HELPERS + TOOLS */
+.helper-tools {
+    display: flex;
+    gap: 20px;
+}
+
+.helper-list, .tools-list {
+    display: grid;
+    gap: 8px;
+}
+
+.tools-list {
+    grid-template-columns: 1fr 1fr 1fr;
+}
+
+.box-item {
+    background: #f4f6f8;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+}
+
+@media screen and (max-width: 768px) {
+
+    .content {
+        flex-direction: column;
+    }
+
+    .image-box {
+        width: 100%;
+        height: 300px;
+    }
+
+    .details-wrapper {
+        width: 100%;
+    }
+
+    .helper-tools {
+        flex-direction: column;
+    }
+
+    select {
+        width: 100%;
+    }
+}
+
+button {
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    background: #0b3d2e;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #145c45;
+}
+
+</style>
+
+<!----------------TITLE PART--------------------------------------------------------->
+</head>
+
+<body>
+
+<div class="header">JPL Delivery Trucks & Equipments</div>
+
+<!----------------SCROLL / DROPDWON PART--------------------------------------------->
+
+<div class="toolbar">
+       <input
+	type="text"
+	id="searchInput"
+	placeholder="Search Driver or Helper..."
+	onkeyup="searchTruck()"
+       >
+    <select id="truckSelect" onchange="showTruck()">
+        <option value="">Select Truck</option>
+    </select>
+</div>
+
+
+<div class="divider"></div>
+
+<div class="content">
+
+<!----------------UNIT IMAGE SECTION------------------------------------------------------------>
+
+
+    <div class="image-box">
+        <div class="box-title">Unit Picture</div>
+        <img id="image">
+    </div>
+
+<!----------------UNIT DETAILS SECTION / RIGHT SIDE--------------------------------------------->
+
+    <div class="details-wrapper">
+
+        <!-- TRUCK / EQUIPMENT -->
+        <div class="details-box" id="mainPanel">
+
+            <div class="box-title-left" id="panelTitle">Details</div>
+
+            <div class="row">
+                <div class="field">
+                    <div class="label">Plate Number/Equipment ID</div>
+                    <div class="value" id="plateValue">---</div>
+                </div>
+
+                <div class="field">
+                    <div class="label">Load Capacity</div>
+                    <div class="value" id="capacityValue">---</div>
+                </div>
+
+                <div class="field">
+                    <div class="label">Type</div>
+                    <div class="value" id="typeValue">---</div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="field">
+                    <div class="label">Driver / Operator</div>
+                    <div class="value" id="driverValue">---</div>
+                </div>
+
+                <div class="field">
+                    <div class="label">DL Restriction</div>
+                    <div class="value" id="dlValue">---</div>
+                </div>
+
+		<div class="field">
+		    <div class="label">Renewal Date</div>
+		    <div class="value" id="rdValue">---</div>
+                  </div>
+
+             </div>
+
+	     <div class="row">
+
+    		<div class="field">
+        	     <div class="label">Trailer Plate Number</div>
+        	     <div class="value" id="trailerValue">---</div>
+    	    	</div>
+
+    		<div class="field">
+        	     <div class="label">Driver Contact Number</div>
+        	     <div class="value" id="contactValue">---</div>
+    		</div>
+
+	     </div>
+
+<div class="divider"></div>
+
+<!----------------HELPERS AND TOOLS SECTION---------------------------------------------------->
+
+        <div class="helper-tools" id="helperToolsSection">
+
+            <div class="details-box">
+                <div class="box-title-left">Helpers</div>
+                <div class="helper-list">
+                    <div class="box-item" id="helper1">---</div>
+                    <div class="box-item" id="helper2">---</div>
+                    <div class="box-item" id="helper3">---</div>
+                    <div class="box-item" id="helper4">---</div>
+                </div>
+            </div>
+
+            <div class="details-box">
+                <div class="box-title-left">Tools</div>
+                <div class="tools-list">
+                    <div class="box-item" id="tool1">---</div>
+                    <div class="box-item" id="tool2">---</div>
+                    <div class="box-item" id="tool3">---</div>
+                    <div class="box-item" id="tool4">---</div>
+                    <div class="box-item" id="tool5">---</div>
+                    <div class="box-item" id="tool6">---</div>
+                    <div class="box-item" id="tool7">---</div>
+                    <div class="box-item" id="tool8">---</div>
+                    <div class="box-item" id="tool9">---</div>
+                    <div class="box-item" id="tool10">---</div>
+                    <div class="box-item" id="tool11">---</div>
+                    <div class="box-item" id="tool12">---</div>
+                </div>
+            </div>
+
+        </div>
+
+    <div class="divider"></div>
+
+<!----------------HELPERS AND TOOLS SECTION---------------------------------------------------->
+
+        <div class="details-box">
+
+            <div class="box-title-left">Documents</div>
+
+            <div class="row">
+
+                <button onclick="openDoc('orcr')">View OR/CR</button>
+                <button onclick="openDoc('other')">OTHER ATTACHMENT</button>
+
+            </div>
+
+        </div>
+    </div>
+    
+</div>
+
+
+
+<script>
+
+
+let data = {};
+
+const sheetID = "1Mm-GvVAxIGosI1gXMk-Fv4gHUYDz-B4rHNwkkaRFGsc";
+const url = `https://opensheet.elk.sh/${sheetID}/DATABASE`;
+
+fetch(url)
+.then(res => res.json())
+.then(rows => {
+
+    rows.forEach(row => {
+
+        let plate = row["PLATE NUMBER"];
+
+        if (!plate) return;
+
+        data[plate] = {
+
+            category: row["CATEGORY"],
+            capacity: row["CAPACITY"],
+            type: row["TYPE"],
+            driver: row["DRIVER"],
+            dl: row["DL RESTRICTION"],
+            rd: row["RENEWAL DATE"],
+	        trailer: row["TRAILER PLATE"],
+	        contact: row["DRIVER CONTACT"],
+            img: row["IMAGE LINK"],
+            orLink: row["OR/CR LINK"],
+	    otherLink: row["OTHER DOCS LINK"],
+
+            helpers: [
+                row["HELPER 1"],
+                row["HELPER 2"],
+                row["HELPER 3"],
+                row["HELPER 4"]
+            ],
+
+            tools: [
+                row["TOOL1"],
+                row["TOOL2"],
+                row["TOOL3"],
+                row["TOOL4"],
+                row["TOOL5"],
+                row["TOOL6"],
+                row["TOOL7"],
+                row["TOOL8"],
+                row["TOOL9"],
+                row["TOOL10"],
+                row["TOOL11"],
+                row["TOOL12"]
+            ]
+        };
+
+        let option = document.createElement("option");
+        option.value = plate;
+        option.textContent = plate;
+
+        document.getElementById("truckSelect").appendChild(option);
+    });
+
+});
+
+function showTruck() {
+
+    let plate = document.getElementById("truckSelect").value;
+    let d = data[plate];
+
+    if (!d) return;
+
+    document.getElementById("image").src = d.img;
+    document.getElementById("plateValue").innerText = plate;
+    document.getElementById("capacityValue").innerText = d.capacity;
+    document.getElementById("typeValue").innerText = d.type;
+    document.getElementById("driverValue").innerText = d.driver;
+    document.getElementById("dlValue").innerText = d.dl;
+    document.getElementById("trailerValue").innerText =d.trailer || "---";
+    document.getElementById("contactValue").innerText =d.contact || "---";
+
+    // ---------------- HELPERS ----------------
+
+    for (let i = 0; i < 4; i++) {
+    document.getElementById(`helper${i+1}`).innerText =
+        d.helpers[i] || "---";
+    }
+
+// ---------------- TOOLS ----------------
+    for (let i = 0; i < 12; i++) {
+        document.getElementById(`tool${i+1}`).innerText =
+            d.tools[i] || "---";
+    }
+
+
+let rdBox = document.getElementById("rdValue");
+rdBox.style.color = "black";
+rdBox.style.fontWeight = "bold";
+
+let rdRaw = d.rd || "";
+rdBox.innerHTML = rdRaw;
+
+if (!rdRaw) return;
+
+let today = new Date();
+today.setHours(0,0,0,0);
+
+// ---------------- FORMAT 1: 3/1/2023 ----------------
+if (rdRaw.includes("/")) {
+
+    let parts = rdRaw.split("/");
+
+    if (parts.length === 3) {
+
+        let month = parseInt(parts[0]) - 1;
+        let day = parseInt(parts[1]);
+        let year = parseInt(parts[2]);
+
+        let rdDate = new Date(year, month, day);
+        rdDate.setHours(0,0,0,0);
+        
+        let today = new Date();
+        today.setHours(0,0,0,0);
+
+        let diffTime = rdDate - today;
+        let diffDays = diffTime / (1000 * 60 * 60 * 24);
+
+        // EXPIRED
+        if (diffDays < 0) {
+            rdBox.innerHTML =
+                rdRaw + ' <span style="color:red;font-weight:bold;">EXPIRED</span>';
+        }
+
+        // 30-DAY WARNING
+        else if (diffDays <= 30) {
+            rdBox.innerHTML =
+                rdRaw + ' <span style="color:red;font-weight:bold;">!</span>';
+        }
+
+    }
+}
+
+// ---------------- FORMAT 2: "Mar 2023" ----------------
+// ---------------- FORMAT 2: "Jun 2026" ----------------
+else {
+
+    let months = ["Jan","Feb","Mar","Apr","May","Jun",
+                  "Jul","Aug","Sep","Oct","Nov","Dec"];
+
+    let parts = rdRaw.split(" ");
+
+    if (parts.length === 2) {
+
+        let rdMonth = parts[0];
+        let rdYear = parseInt(parts[1]);
+
+        let monthIndex = months.indexOf(rdMonth);
+
+        // last day of expiry month
+        let rdDate = new Date(rdYear, monthIndex + 1, 0);
+        rdDate.setHours(0,0,0,0);
+
+        let diffTime = rdDate - today;
+        let diffDays = diffTime / (1000 * 60 * 60 * 24);
+
+        // EXPIRED
+        if (diffDays < 0) {
+
+            rdBox.innerHTML =
+                rdRaw + ' <span style="color:red;font-weight:bold;">EXPIRED</span>';
+
+        }
+
+        // 30 DAY WARNING
+        else if (diffDays <= 30) {
+
+            rdBox.innerHTML =
+                rdRaw + ' <span style="color:red;font-weight:bold;">!</span>';
+
+        }
+    }
+}
+}
+
+function searchTruck() {
+       let keyword =
+       document.getElementById("searchInput")
+       .value
+    .toLowerCase();
+
+       let select =
+    document.getElementById("truckSelect");
+
+       // RESET DROPDOWN
+    select.innerHTML =
+    '<option value="">Select Truck</option>';
+
+       // LOOP DATABASE
+    for(let plate in data){
+	let d = data[plate];
+	// SEARCHABLE FIELDS
+        let searchableText = `
+	       ${plate}
+            ${d.driver}
+            ${(d.helpers || []).join(" ")}
+	`.toLowerCase();
+
+        // MATCH FOUND
+        if(searchableText.includes(keyword)){
+	       let option =
+            	document.createElement("option");
+	      
+	        option.value = plate;
+            option.textContent = plate;
+
+	       select.appendChild(option);
+
+	}
+
+       }
+       // AUTO SELECT (ONLY AFTER LOOP FINISHES)
+    if (select.options.length === 2) {
+        select.selectedIndex = 1;
+        showTruck();
+    }
+}
+
+function openDoc(type) {
+
+    let plate = document.getElementById("truckSelect").value;
+    let d = data[plate];
+
+    if (!d) return;
+
+    let url = "";
+
+    if (type === "orcr") url = d.orLink;
+    if (type === "other") url = d.otherLink;
+
+    if (!url) {
+        alert("No document available.");
+        return;
+    }
+
+    window.open(url, "_blank");
+
+}
+
+</script>
+
+</body>
+</html>
